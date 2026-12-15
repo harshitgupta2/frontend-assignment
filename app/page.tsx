@@ -7,6 +7,7 @@ type HomeProps = {
   searchParams: Promise<{
     category?: string | string[];
     price?: string | string[];
+    cap?: string | string[];
     q?: string | string[];
   }>;
 };
@@ -38,13 +39,31 @@ async function ProductListing({ searchParams }: HomeProps) {
   const price = readParam(params.price);
   const searchValue = readParam(params.q);
   const searchText = typeof searchValue === "string" ? searchValue : "";
+  let minPrice = 0;
   let maxPrice = 1000;
 
   if (typeof price === "string" && price.includes("-")) {
-    const maxPart = Number(price.split("-")[1]);
+    const [minPart, maxPart] = price.split("-");
+    const minNumber = Number(minPart);
+    const maxNumber = Number(maxPart);
 
-    if (!Number.isNaN(maxPart)) {
-      maxPrice = maxPart;
+    if (!Number.isNaN(minNumber)) {
+      minPrice = minNumber;
+    }
+
+    if (!Number.isNaN(maxNumber)) {
+      maxPrice = maxNumber;
+    }
+  }
+
+  const capValue = readParam(params.cap);
+  let priceCap = 5000;
+
+  if (typeof capValue === "string" && capValue !== "") {
+    const capNumber = Number(capValue);
+
+    if (!Number.isNaN(capNumber)) {
+      priceCap = capNumber;
     }
   }
 
@@ -52,7 +71,10 @@ async function ProductListing({ searchParams }: HomeProps) {
     const categoryMatches =
       selectedCategory === "all" ||
       product.category.toLowerCase() === selectedCategory;
-    const priceMatches = product.price <= maxPrice;
+    const priceMatches =
+      product.price >= minPrice &&
+      product.price <= maxPrice &&
+      product.price <= priceCap;
     const searchMatches =
       searchText.trim() === "" ||
       product.title.toLowerCase().includes(searchText.trim().toLowerCase());
@@ -64,7 +86,9 @@ async function ProductListing({ searchParams }: HomeProps) {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:items-start">
       <FilterSidebar
         selectedCategory={selectedCategory}
+        minPrice={minPrice}
         maxPrice={maxPrice}
+        priceCap={priceCap}
         searchText={searchText}
       />
       <section className="min-w-0 flex-1">

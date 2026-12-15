@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Search, ShoppingCart } from "lucide-react";
+import { Search } from "lucide-react";
+import CartButton from "@/components/CartButton";
 import SearchBox from "@/components/SearchBox";
 
 export default function Header() {
@@ -11,13 +12,7 @@ export default function Header() {
           Logo
         </Link>
 
-        <button
-          type="button"
-          className="order-2 ml-auto flex shrink-0 items-center gap-2 rounded-lg bg-[#002B5A] px-3 py-2.5 text-sm font-medium text-white sm:order-3 sm:ml-0 sm:px-4"
-        >
-          <ShoppingCart size={18} />
-          Cart
-        </button>
+        <CartButton />
 
         <div className="order-3 flex w-full items-center gap-2 rounded-l-xl rounded-r-xl border border-[#7EADD4] bg-[#044E9E] px-4 py-2.5 sm:order-2 sm:mx-auto sm:w-auto sm:max-w-xl sm:flex-1">
           <Search className="shrink-0 text-white" size={18} />

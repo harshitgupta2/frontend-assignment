@@ -48,13 +48,7 @@ async function ProductDetail({ params }: PageProps<"/product/[id]">) {
             <p className="mt-4 leading-relaxed text-[#102A43]">{product.description}</p>
             <p className="mt-6 font-semibold text-[#102A43]">Category</p>
             <p className="mt-1 text-[#102A43]">{product.category}</p>
-            <QuantitySelector />
-            <button
-              type="button"
-              className="mt-6 w-full rounded-lg bg-[#035BB2] px-5 py-3 text-sm font-medium text-white"
-            >
-              Add to Cart
-            </button>
+            <QuantitySelector productId={product.id} />
           </div>
         </div>
       </article>
