@@ -1,23 +1,61 @@
 "use client";
 
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 
 const categories = ["All", "Electronics", "Clothing", "Home"];
 
+function getFilterUrl(category: string, maxPrice: number) {
+  const params = new URLSearchParams();
+
+  if (category !== "all") {
+    params.set("category", category);
+  }
+
+  if (maxPrice < 1000) {
+    params.set("price", "0-" + maxPrice);
+  }
+
+  const query = params.toString();
+
+  if (query === "") {
+    return "/";
+  }
+
+  return "/?" + query;
+}
+
 export default function FilterSidebar({
   selectedCategory,
+  maxPrice,
 }: {
   selectedCategory: string;
+  maxPrice: number;
 }) {
   const router = useRouter();
+  const [sliderPrice, setSliderPrice] = useState(maxPrice);
+  const priceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setSliderPrice(maxPrice);
+  }, [maxPrice]);
 
   function handleCategoryChange(category: string) {
-    if (category === "All") {
-      router.push("/");
-      return;
+    const nextCategory = category === "All" ? "all" : category.toLowerCase();
+    router.push(getFilterUrl(nextCategory, sliderPrice));
+  }
+
+  function handlePriceChange(event: ChangeEvent<HTMLInputElement>) {
+    const nextPrice = Number(event.target.value);
+    setSliderPrice(nextPrice);
+
+    if (priceTimer.current) {
+      clearTimeout(priceTimer.current);
     }
 
-    router.push("/?category=" + category.toLowerCase());
+    priceTimer.current = setTimeout(() => {
+      router.replace(getFilterUrl(selectedCategory, nextPrice));
+    }, 200);
   }
 
   return (
@@ -37,6 +75,22 @@ export default function FilterSidebar({
             {category}
           </label>
         ))}
+      </div>
+      <h3 className="mt-6 text-base font-semibold">Price</h3>
+      <p className="mt-2 text-sm">Up to ${sliderPrice}</p>
+      <input
+        type="range"
+        min={0}
+        max={1000}
+        step={1}
+        value={sliderPrice}
+        onChange={handlePriceChange}
+        aria-label="Maximum price"
+        className="mt-3 w-full accent-white"
+      />
+      <div className="mt-1 flex justify-between text-sm">
+        <span>0</span>
+        <span>1000</span>
       </div>
     </aside>
   );

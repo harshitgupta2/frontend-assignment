@@ -4,8 +4,19 @@ import ProductCard from "@/components/ProductCard";
 import { products } from "@/data/products";
 
 type HomeProps = {
-  searchParams: Promise<{ category?: string | string[] }>;
+  searchParams: Promise<{
+    category?: string | string[];
+    price?: string | string[];
+  }>;
 };
+
+function readParam(value: string | string[] | undefined) {
+  if (Array.isArray(value)) {
+    return value[0];
+  }
+
+  return value;
+}
 
 export default function Home({ searchParams }: HomeProps) {
   return (
@@ -17,24 +28,35 @@ export default function Home({ searchParams }: HomeProps) {
 
 async function ProductListing({ searchParams }: HomeProps) {
   const params = await searchParams;
-  const category = Array.isArray(params.category)
-    ? params.category[0]
-    : params.category;
+  const category = readParam(params.category);
   const selectedCategory =
     typeof category === "string" && category !== ""
       ? category.toLowerCase()
       : "all";
 
-  const visibleProducts =
-    selectedCategory === "all"
-      ? products
-      : products.filter(
-          (product) => product.category.toLowerCase() === selectedCategory,
-        );
+  const price = readParam(params.price);
+  let maxPrice = 1000;
+
+  if (typeof price === "string" && price.includes("-")) {
+    const maxPart = Number(price.split("-")[1]);
+
+    if (!Number.isNaN(maxPart)) {
+      maxPrice = maxPart;
+    }
+  }
+
+  const visibleProducts = products.filter((product) => {
+    const categoryMatches =
+      selectedCategory === "all" ||
+      product.category.toLowerCase() === selectedCategory;
+    const priceMatches = product.price <= maxPrice;
+
+    return categoryMatches && priceMatches;
+  });
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:items-start">
-      <FilterSidebar selectedCategory={selectedCategory} />
+      <FilterSidebar selectedCategory={selectedCategory} maxPrice={maxPrice} />
       <section className="min-w-0 flex-1">
         <h1 className="text-3xl font-bold text-[#102A43]">Product Listing</h1>
         {visibleProducts.length === 0 ? (
