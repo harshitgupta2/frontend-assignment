@@ -7,6 +7,7 @@ type HomeProps = {
   searchParams: Promise<{
     category?: string | string[];
     price?: string | string[];
+    q?: string | string[];
   }>;
 };
 
@@ -35,6 +36,8 @@ async function ProductListing({ searchParams }: HomeProps) {
       : "all";
 
   const price = readParam(params.price);
+  const searchValue = readParam(params.q);
+  const searchText = typeof searchValue === "string" ? searchValue : "";
   let maxPrice = 1000;
 
   if (typeof price === "string" && price.includes("-")) {
@@ -50,13 +53,20 @@ async function ProductListing({ searchParams }: HomeProps) {
       selectedCategory === "all" ||
       product.category.toLowerCase() === selectedCategory;
     const priceMatches = product.price <= maxPrice;
+    const searchMatches =
+      searchText.trim() === "" ||
+      product.title.toLowerCase().includes(searchText.trim().toLowerCase());
 
-    return categoryMatches && priceMatches;
+    return categoryMatches && priceMatches && searchMatches;
   });
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:items-start">
-      <FilterSidebar selectedCategory={selectedCategory} maxPrice={maxPrice} />
+      <FilterSidebar
+        selectedCategory={selectedCategory}
+        maxPrice={maxPrice}
+        searchText={searchText}
+      />
       <section className="min-w-0 flex-1">
         <h1 className="text-3xl font-bold text-[#102A43]">Product Listing</h1>
         {visibleProducts.length === 0 ? (

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 const categories = ["All", "Electronics", "Clothing", "Home"];
 
-function getFilterUrl(category: string, maxPrice: number) {
+function getFilterUrl(category: string, maxPrice: number, searchText: string) {
   const params = new URLSearchParams();
 
   if (category !== "all") {
@@ -14,6 +14,12 @@ function getFilterUrl(category: string, maxPrice: number) {
 
   if (maxPrice < 1000) {
     params.set("price", "0-" + maxPrice);
+  }
+
+  const trimmedSearch = searchText.trim();
+
+  if (trimmedSearch !== "") {
+    params.set("q", trimmedSearch);
   }
 
   const query = params.toString();
@@ -28,9 +34,11 @@ function getFilterUrl(category: string, maxPrice: number) {
 export default function FilterSidebar({
   selectedCategory,
   maxPrice,
+  searchText,
 }: {
   selectedCategory: string;
   maxPrice: number;
+  searchText: string;
 }) {
   const router = useRouter();
   const [sliderPrice, setSliderPrice] = useState(maxPrice);
@@ -42,7 +50,7 @@ export default function FilterSidebar({
 
   function handleCategoryChange(category: string) {
     const nextCategory = category === "All" ? "all" : category.toLowerCase();
-    router.push(getFilterUrl(nextCategory, sliderPrice));
+    router.push(getFilterUrl(nextCategory, sliderPrice, searchText));
   }
 
   function handlePriceChange(event: ChangeEvent<HTMLInputElement>) {
@@ -54,7 +62,7 @@ export default function FilterSidebar({
     }
 
     priceTimer.current = setTimeout(() => {
-      router.replace(getFilterUrl(selectedCategory, nextPrice));
+      router.replace(getFilterUrl(selectedCategory, nextPrice, searchText));
     }, 200);
   }
 
