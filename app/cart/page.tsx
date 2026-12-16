@@ -18,7 +18,8 @@ export default function CartPage() {
     return [{ product, quantity: item.quantity }];
   });
 
-  const total = lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0);
+  const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const subtotal = lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
@@ -39,7 +40,17 @@ export default function CartPage() {
               <CartItem key={line.product.id} product={line.product} quantity={line.quantity} />
             ))}
           </div>
-          <p className="mt-6 text-xl font-bold text-[#102A43]">Total ${total}</p>
+          <section className="mt-6 rounded-lg bg-white p-5 text-[#102A43] sm:ml-auto sm:max-w-sm">
+            <h2 className="text-xl font-bold">Price summary</h2>
+            <div className="mt-4 flex items-center justify-between text-sm">
+              <span>Subtotal ({itemCount} items)</span>
+              <span>${subtotal}</span>
+            </div>
+            <div className="mt-3 flex items-center justify-between border-t border-gray-200 pt-3 text-lg font-bold">
+              <span>Total</span>
+              <span>${subtotal}</span>
+            </div>
+          </section>
         </>
       )}
     </div>
