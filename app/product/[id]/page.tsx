@@ -12,7 +12,7 @@ export default function ProductPage({ params }: PageProps<"/product/[id]">) {
   );
 }
 
-async function ProductDetail({ params }: PageProps<"/product/[id]">) {
+async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const productId = Number(id);
   const product = products.find((item) => item.id === productId);
