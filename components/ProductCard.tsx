@@ -18,6 +18,9 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
         <h2 className="mt-3 text-lg font-semibold">{product.title}</h2>
         <p className="mt-1">${product.price}</p>
+        {product.title === "Smartphone" && (
+          <p className="mt-2 text-sm leading-relaxed">{product.description}</p>
+        )}
       </Link>
       <AddToCartButton productId={product.id} />
     </article>
